@@ -2,85 +2,198 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Goty Browser - Restablecer Contraseña</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goty Browser - Recuperar Cuenta</title>
     <style>
-        body {
-            background-color: #070914;
-            color: #ebf0ff;
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #070914; /* Color base */
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; /* Evita scroll por las estrellas */
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
-            background-image: radial-gradient(circle at center, #141c37 0%, #070914 100%);
+            color: #ebf0ff;
         }
+
+        /* Lienzo para las estrellas animadas */
+        #canvasFondo {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        /* Tarjeta Deep Space */
         .card {
-            background: rgba(20, 28, 55, 0.9);
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            border: 1px solid rgba(60, 140, 255, 0.2);
+            position: relative;
+            z-index: 2;
+            background: rgba(20, 28, 55, 0.85);
+            backdrop-filter: blur(10px); /* Efecto cristal */
+            padding: 40px 35px;
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(60, 140, 255, 0.2);
             width: 100%;
-            max-width: 400px;
+            max-width: 380px;
             text-align: center;
         }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin: 0;
+            background: linear-gradient(135deg, #ebf0ff 0%, #3c8cff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: #96aad7;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
         input {
-            width: 90%;
-            padding: 12px;
-            margin: 15px 0;
-            background: #121626;
+            width: 85%;
+            padding: 14px 20px;
+            margin: 10px 0;
+            background: rgba(12, 16, 38, 0.8);
             border: 1px solid #374464;
             color: white;
-            border-radius: 8px;
+            border-radius: 12px;
             outline: none;
+            font-size: 15px;
+            transition: all 0.3s;
         }
+
+        input:focus {
+            border-color: #3c8cff;
+            box-shadow: 0 0 10px rgba(60, 140, 255, 0.2);
+        }
+
         button {
-            width: 100%;
-            padding: 12px;
+            width: 95%;
+            padding: 14px;
             background: #3c8cff;
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-weight: bold;
+            font-size: 15px;
             cursor: pointer;
-            margin-top: 10px;
+            margin-top: 20px;
+            transition: background 0.2s, transform 0.1s;
         }
-        button:hover { background: #2a75e6; }
-        #mensaje { margin-top: 15px; font-size: 14px; }
+
+        button:hover { background: #2a75e6; transform: translateY(-2px); }
+        button:active { transform: translateY(0); }
+
+        #mensaje { margin-top: 20px; font-size: 14px; font-weight: 500; }
     </style>
 </head>
 <body>
 
+    <canvas id="canvasFondo"></canvas>
+
     <div class="card">
-        <h2 style="margin-top:0;">GOTY BROWSER</h2>
-        <p style="color:#96aad7;">Crea una nueva contraseña para tu entorno</p>
+        <div class="logo-container">
+            <h1 class="logo-text">GOTY BROWSER</h1>
+        </div>
+        
+        <p class="subtitle">Sincronización de entorno de estudio<br>Establece tu nueva contraseña</p>
         
         <input type="password" id="newPass" placeholder="Nueva contraseña (mín. 6 caracteres)">
-        <button onclick="cambiarPassword()">Actualizar Contraseña</button>
+        <button onclick="cambiarPassword()" id="btnAction">Actualizar Credenciales</button>
         <div id="mensaje"></div>
     </div>
 
+    <script>
+        const canvas = document.getElementById('canvasFondo');
+        const ctx = canvas.getContext('2d');
+        let width, height, stars = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        for (let i = 0; i < 100; i++) {
+            stars.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                size: Math.random() * 2 + 0.5,
+                speed: Math.random() * 0.5 + 0.1,
+                alpha: Math.random(),
+                twinkle: Math.random() * 0.05 + 0.01
+            });
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Gradiente de fondo
+            let gradient = ctx.createLinearGradient(0, 0, 0, height);
+            gradient.addColorStop(0, '#070914');
+            gradient.addColorStop(1, '#0c1026');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+
+            // Resplandor central
+            let radial = ctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, 500);
+            radial.addColorStop(0, 'rgba(60, 140, 255, 0.08)');
+            radial.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = radial;
+            ctx.fillRect(0, 0, width, height);
+
+            // Dibujar estrellas
+            stars.forEach(star => {
+                star.y -= star.speed;
+                if (star.y < 0) { star.y = height; star.x = Math.random() * width; }
+                star.alpha += star.twinkle;
+                if (star.alpha > 1 || star.alpha < 0.2) star.twinkle *= -1;
+
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(star.alpha)})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            requestAnimationFrame(drawStars);
+        }
+        drawStars();
+    </script>
+
     <script type="module">
-        // ⚠️ DEBES PEGAR LA CONFIGURACIÓN DE TU FIREBASE AQUÍ
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, confirmPasswordReset } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
+        // ✅ YA ESTÁ CON TU DOMINIO CORRECTO
         const firebaseConfig = {
-            apiKey: "AIzaSyDWe-ZjxF-HmPKwZaQzJfFhK5TIwmvR89w", // Tu clave API
-            authDomain: "TU_PROYECTO.firebaseapp.com", // PON TU DOMINIO AQUÍ
+            apiKey: "AIzaSyDWe-ZjxF-HmPKwZaQzJfFhK5TIwmvR89w",
+            authDomain: "goty-browser.firebaseapp.com",
         };
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
 
-        // Extraer el código secreto de la URL que mandó Firebase
         const urlParams = new URLSearchParams(window.location.search);
         const oobCode = urlParams.get('oobCode');
 
         window.cambiarPassword = () => {
             const pass = document.getElementById('newPass').value;
             const msg = document.getElementById('mensaje');
+            const btn = document.getElementById('btnAction');
+
+            if(!oobCode) {
+                msg.style.color = '#ff5a78';
+                msg.innerText = "Error: Enlace de seguridad no válido o ausente.";
+                return;
+            }
 
             if(pass.length < 6) {
                 msg.style.color = '#ff5a78';
@@ -88,12 +201,18 @@
                 return;
             }
 
+            btn.disabled = true;
+            btn.innerText = "Procesando...";
+
             confirmPasswordReset(auth, oobCode, pass).then(() => {
                 msg.style.color = '#1edcaa';
-                msg.innerText = "¡Contraseña actualizada con éxito! Ya puedes cerrar esta ventana.";
+                msg.innerText = "¡Sincronización completada! Ya puedes cerrar esta ventana y volver a la app.";
+                btn.style.display = 'none';
             }).catch((error) => {
                 msg.style.color = '#ff5a78';
-                msg.innerText = "Error: El enlace es inválido o ya caducó.";
+                msg.innerText = "Error de seguridad: El enlace ha caducado o ya fue utilizado.";
+                btn.disabled = false;
+                btn.innerText = "Actualizar Credenciales";
             });
         };
     </script>
