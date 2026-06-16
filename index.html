@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Goty Browser - Restablecer Contraseña</title>
+    <style>
+        body {
+            background-color: #070914;
+            color: #ebf0ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-image: radial-gradient(circle at center, #141c37 0%, #070914 100%);
+        }
+        .card {
+            background: rgba(20, 28, 55, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(60, 140, 255, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 15px 0;
+            background: #121626;
+            border: 1px solid #374464;
+            color: white;
+            border-radius: 8px;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #3c8cff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover { background: #2a75e6; }
+        #mensaje { margin-top: 15px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2 style="margin-top:0;">GOTY BROWSER</h2>
+        <p style="color:#96aad7;">Crea una nueva contraseña para tu entorno</p>
+        
+        <input type="password" id="newPass" placeholder="Nueva contraseña (mín. 6 caracteres)">
+        <button onclick="cambiarPassword()">Actualizar Contraseña</button>
+        <div id="mensaje"></div>
+    </div>
+
+    <script type="module">
+        // ⚠️ DEBES PEGAR LA CONFIGURACIÓN DE TU FIREBASE AQUÍ
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, confirmPasswordReset } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDWe-ZjxF-HmPKwZaQzJfFhK5TIwmvR89w", // Tu clave API
+            authDomain: "TU_PROYECTO.firebaseapp.com", // PON TU DOMINIO AQUÍ
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Extraer el código secreto de la URL que mandó Firebase
+        const urlParams = new URLSearchParams(window.location.search);
+        const oobCode = urlParams.get('oobCode');
+
+        window.cambiarPassword = () => {
+            const pass = document.getElementById('newPass').value;
+            const msg = document.getElementById('mensaje');
+
+            if(pass.length < 6) {
+                msg.style.color = '#ff5a78';
+                msg.innerText = "La contraseña debe tener al menos 6 caracteres.";
+                return;
+            }
+
+            confirmPasswordReset(auth, oobCode, pass).then(() => {
+                msg.style.color = '#1edcaa';
+                msg.innerText = "¡Contraseña actualizada con éxito! Ya puedes cerrar esta ventana.";
+            }).catch((error) => {
+                msg.style.color = '#ff5a78';
+                msg.innerText = "Error: El enlace es inválido o ya caducó.";
+            });
+        };
+    </script>
+</body>
+</html>
